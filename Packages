@@ -1,0 +1,15 @@
+Package: com.hayaralv.demo.duoicons
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: Sileo-lite Visual: DuoIcons
+Author: HayaraLV
+Maintainer: HayaraLV
+Description: Recreates the iPhone Duo circular status indicator: battery arc around a central Wi-Fi fan, with four cellular dots below. Replaces the Home Screen status glyphs while enabled and restores them on cleanup.
+Section: Tweaks
+Depends: firmware (>= 27.0)
+Filename: debs/DuoIcons-1.0.0.deb
+Size: 450752
+SHA256: bd61933c382d32d41ad6064b4d0ca5525b14bc30279ddee2117a3284fca058e3
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2026-12-29

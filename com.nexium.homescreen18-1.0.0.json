@@ -1,0 +1,15 @@
+{
+ "id": "com.nexium.homescreen18",
+ "name": "HomeScreen18",
+ "version": "1.0.0",
+ "author": "nexium",
+ "description": "Brings the colourful, non-glass iOS 18-style app icons back to iOS 27 by forcing the light SBHIconImageAppearance (hasGlass = NO) on every Home Screen and Dock icon.",
+ "section": "Home Screen",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "Forces the light (colourful, glass-free) icon appearance on all SBIconViews. The switch above turns it on or off."
+  }
+ ],
+ "script": "// HomeScreen18 for jinsb - force the colourful, non-glass iOS 18-style icon appearance on iOS 27.\n// SBHIconImageAppearance.lightAppearance has hasGlass = NO (see Sileo-lite's themer notes for iOS 27).\n// SBIconView.setOverrideIconImageAppearance: makes the icon use that appearance.\n\nlet active = true;\nlet light = null;\nlet failed = false;\nconst touched = new Map();\n\nfunction getLight() {\n  if (light) return light;\n  try {\n    const C = cls(\"SBHIconImageAppearance\");\n    if (!C) return null;\n    if (!responds(C, \"lightAppearance\")) return null;\n    light = C.call(\"lightAppearance\");\n  } catch (e) { light = null; }\n  return light;\n}\n\nfunction responds(obj, sel) {\n  if (!obj) return false;\n  try { return !!obj.call(\"respondsToSelector:\", sel); } catch (e) { return false; }\n}\n\nfunction applyOne(view) {\n  if (!view || !light) return false;\n  if (!responds(view, \"setOverrideIconImageAppearance:\")) return false;\n  try {\n    view.call(\"setOverrideIconImageAppearance:\", light);\n    touched.set(String(view), view);\n    return true;\n  } catch (e) { return false; }\n}\n\nfunction apply() {\n  if (!active) return;\n  if (!getLight()) {\n    if (!failed) {\n      failed = true;\n      log(\"HomeScreen18: SBHIconImageAppearance.lightAppearance is unavailable\");\n    }\n    return;\n  }\n  let list = [];\n  try { list = views(\"SBIconView\"); } catch (e) { list = []; }\n  if (!Array.isArray(list)) return;\n  let count = 0;\n  for (const view of list) if (applyOne(view)) count++;\n  if (!failed && !apply.logged) {\n    apply.logged = true;\n    log(\"HomeScreen18: forced light appearance on \" + count + \" icon views\");\n  }\n}\n\nfunction restore() {\n  for (const view of touched.values()) {\n    try { view.call(\"setOverrideIconImageAppearance:\", null); } catch (e) {}\n  }\n  touched.clear();\n}\n\nhook(\"SBIconView\", \"didMoveToWindow\", (self, orig) => {\n  orig();\n  if (!active) return;\n  if (!getLight()) return;\n  applyOne(self);\n});\n\nonSwitch(on => {\n  active = !!on;\n  if (active) {\n    apply.logged = false;\n    apply();\n  } else {\n    restore();\n  }\n});\n\nonPrefs(apply);\napply();\nevery(1, apply);\n"
+}

@@ -1,0 +1,36 @@
+{
+ "id": "com.nexium.statusbarcolor",
+ "name": "StatusBarColor",
+ "version": "1.0.0",
+ "author": "nexium",
+ "description": "Tints the whole SpringBoard status bar (clock, Wi-Fi, cellular, network text and battery glyphs) with a chosen colour. The colour is re-applied continuously so it survives status-bar rebuilds.",
+ "section": "Status Bar",
+ "prefs": [
+  {
+   "key": "color",
+   "title": "Status bar color",
+   "kind": "choice",
+   "default": "White",
+   "options": [
+    "White",
+    "Black",
+    "Red",
+    "Green",
+    "Blue",
+    "Purple",
+    "Pink",
+    "Orange",
+    "Yellow",
+    "Cyan",
+    "Custom"
+   ]
+  },
+  {
+   "key": "customColor",
+   "title": "Custom color (#RRGGBB)",
+   "kind": "text",
+   "default": "#7AA2FF"
+  }
+ ],
+ "script": "// StatusBarColor for jinsb - persistent colour tint for SpringBoard status-bar glyphs.\n// A CAFilter colorMatrix maps every glyph pixel to the chosen RGB while keeping its alpha.\n\nconst T = { active: true, filter: null, filterHex: \"\", previous: new Map(), failed: false, logged: false };\nconst CLASSES = [\n  \"STUIStatusBarStringView\", \"STUIStatusBarWifiSignalView\", \"STUIStatusBarWifiSignalIconView\",\n  \"STUIStatusBarCellularSignalView\", \"STUIStatusBarCellularFlatSignalView\",\n  \"STUIStatusBarCellularSmallSignalView\", \"STUIStatusBarDualCellularSignalView\",\n  \"STUIStatusBarCellularNetworkTypeView\", \"STUIStatusBarStaticBatteryView\",\n  \"STUIStatusBarBatteryView\", \"STUIStatusBarBatteryPercentView\", \"STUIStatusBarBatteryBoltView\"\n];\nconst PRESETS = { white:\"#FFFFFF\", black:\"#000000\", red:\"#FF3B30\", green:\"#34C759\", blue:\"#0A84FF\",\n  purple:\"#AF52DE\", pink:\"#FF2D55\", orange:\"#FF9500\", yellow:\"#FFCC00\", cyan:\"#32ADE6\" };\nconst B64 = \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/\";\n\nfunction responds(obj, sel) {\n  if (!obj) return false;\n  try { return !!obj.call(\"respondsToSelector:\", sel); } catch (e) { return false; }\n}\nfunction clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }\nfunction wantedHex() {\n  const mode = String(pref(\"color\") || \"White\").toLowerCase();\n  if (mode === \"custom\") {\n    const m = /^#?([0-9a-fA-F]{6})$/.exec(String(pref(\"customColor\") || \"\").trim());\n    if (m) return \"#\" + m[1].toUpperCase();\n  }\n  return PRESETS[mode] || \"#FFFFFF\";\n}\nfunction b64(bytes) {\n  let out = \"\";\n  for (let i = 0; i < bytes.length; i += 3) {\n    const b0 = bytes[i], b1 = i + 1 < bytes.length ? bytes[i + 1] : 0, b2 = i + 2 < bytes.length ? bytes[i + 2] : 0;\n    const n = (b0 << 16) | (b1 << 8) | b2;\n    out += B64[(n >> 18) & 63] + B64[(n >> 12) & 63] + (i + 1 < bytes.length ? B64[(n >> 6) & 63] : \"=\") + (i + 2 < bytes.length ? B64[n & 63] : \"=\");\n  }\n  return out;\n}\nfunction makeFilter(hex) {\n  const m = /^#?([0-9a-fA-F]{6})$/.exec(hex);\n  if (!m) return null;\n  const v = parseInt(m[1], 16), r = ((v >> 16) & 255) / 255, g = ((v >> 8) & 255) / 255, b = (v & 255) / 255;\n  try {\n    const buf = new ArrayBuffer(80), f = new Float32Array(buf);\n    f[4] = r; f[9] = g; f[14] = b; f[18] = 1;\n    const data = cls(\"NSData\").alloc().call(\"initWithBase64EncodedString:options:\", b64(new Uint8Array(buf)), 0);\n    if (!data) return null;\n    const typeStr = cls(\"NSString\").call(\"stringWithUTF8String:\", \"{CAColorMatrix=ffffffffffffffffffffffffffffffffffffffff}\");\n    const value = cls(\"NSValue\").call(\"valueWithBytes:objCType:\", data.call(\"bytes\"), typeStr.call(\"UTF8String\"));\n    const filter = cls(\"CAFilter\").call(\"filterWithType:\", \"colorMatrix\");\n    if (!filter) return null;\n    filter.call(\"setValue:forKey:\", value, \"inputColorMatrix\");\n    return filter;\n  } catch (e) { return null; }\n}\nfunction getFilter(hex) {\n  if (T.filter && T.filterHex === hex) return T.filter;\n  const f = makeFilter(hex);\n  if (f) { T.filter = f; T.filterHex = hex; }\n  return f;\n}\nfunction targetLayers() {\n  const layers = [];\n  for (const name of CLASSES) {\n    let list = [];\n    try { list = views(name); } catch (e) { list = []; }\n    if (!Array.isArray(list)) continue;\n    for (const view of list) {\n      if (!view) continue;\n      try {\n        if (!responds(view, \"layer\")) continue;\n        const layer = view.call(\"layer\");\n        if (layer) layers.push(layer);\n      } catch (e) {}\n    }\n  }\n  return layers;\n}\nfunction apply() {\n  if (!T.active) return;\n  const hex = wantedHex();\n  const filter = getFilter(hex);\n  if (!filter) {\n    if (!T.failed) { T.failed = true; log(\"StatusBarColor: CAFilter is unavailable\"); }\n    return;\n  }\n  let count = 0;\n  for (const layer of targetLayers()) {\n    let key = \"\";\n    try { key = String(layer); } catch (e) { continue; }\n    if (!T.previous.has(key)) {\n      let prev = null;\n      try { const p = layer.call(\"filters\"); if (Array.isArray(p)) prev = p; } catch (e) {}\n      T.previous.set(key, { layer, prev });\n    } else {\n      T.previous.get(key).layer = layer;\n    }\n    try { layer.call(\"setFilters:\", [filter]); count++; } catch (e) {}\n  }\n  if (!T.logged && count) {\n    T.logged = true;\n    log(\"StatusBarColor: tinted \" + count + \" status-bar layers with \" + hex);\n  }\n}\nfunction restore() {\n  for (const entry of T.previous.values()) {\n    try { entry.layer.call(\"setFilters:\", entry.prev || []); } catch (e) {}\n  }\n  T.previous.clear();\n}\nonSwitch(on => {\n  T.active = !!on;\n  if (T.active) { T.logged = false; apply(); } else restore();\n});\nonPrefs(() => { T.logged = false; apply(); });\nevery(1.0, apply);\napply();\n"
+}

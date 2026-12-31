@@ -5,12 +5,12 @@
   {
    "id": "com.nexium.homebar",
    "name": "HomeBar",
-   "version": "1.0.5",
+   "version": "1.0.6",
    "author": "nexium",
    "description": "A permanently visible, custom-coloured home indicator. A transparent high-level SpringBoard window draws a rounded pill at the bottom of the screen over apps, so the bar stays visible instead of fading out.",
    "section": "Home Screen",
-   "file": "com.nexium.homebar-1.0.5.json",
-   "sha256": "2fbedcd990204c34885ed6cbb442cccf9a6ff178be09320acc5458568055d9f6"
+   "file": "com.nexium.homebar-1.0.6.json",
+   "sha256": "a5f53227ca2b4afd22d6377bb26c294996cd38de5f85c770a76288e903f90cab"
   },
   {
    "id": "com.nexium.suckclose",

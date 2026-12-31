@@ -1,6 +1,6 @@
 {
  "name": "Nexium Tweaks",
- "description": "DuoIcons and other SpringBoard tweaks for iOS 27.",
+ "description": "SpringBoard tweaks for iOS 27.",
  "packages": [
   {
    "id": "com.nexium.homebar",

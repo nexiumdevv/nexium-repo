@@ -1,0 +1,46 @@
+{
+ "name": "Nexium Tweaks",
+ "description": "DuoIcons and other SpringBoard tweaks for iOS 27.",
+ "packages": [
+  {
+   "id": "com.nexium.clockdate",
+   "name": "ClockDate",
+   "version": "1.0.1",
+   "author": "nexium",
+   "description": "Turns the status-bar clock into a compact two-line clock: time on top, date below. Choose left/center/right alignment, formats, sizes, and either a solid colour or a per-character gradient.",
+   "section": "Status Bar",
+   "file": "com.nexium.clockdate-1.0.1.json",
+   "sha256": "4146b5f11f171c56b61db572689c5330563b6fc28cb502cc8e1c414b0de2b792"
+  },
+  {
+   "id": "com.nexium.homebar",
+   "name": "HomeBar",
+   "version": "1.0.3",
+   "author": "nexium",
+   "description": "A permanently visible, custom-coloured home indicator. A transparent high-level SpringBoard window draws a rounded pill at the bottom of the screen over apps, so the bar stays visible instead of fading out.",
+   "section": "Home Screen",
+   "file": "com.nexium.homebar-1.0.3.json",
+   "sha256": "010534e20138b328d866506f50ce1380549ee4032c258db04b5ffe154cb08cce"
+  },
+  {
+   "id": "com.nexium.notificationcolor",
+   "name": "NotificationColor",
+   "version": "1.2.0",
+   "author": "nexium",
+   "description": "Colours only notification backgrounds. Text, app names and app icons stay untouched. Choose a solid colour with adjustable transparency, or a two-colour gradient built from the preset palette.",
+   "section": "Notification Center",
+   "file": "com.nexium.notificationcolor-1.2.0.json",
+   "sha256": "45432bb01637c24e5594cf40e0dbec96b85d777f3fc7f3f939a1489d8f75c548"
+  },
+  {
+   "id": "com.nexium.statusbarcolor",
+   "name": "StatusBarColor",
+   "version": "1.1.0",
+   "author": "nexium",
+   "description": "Tints status-bar glyphs with a solid colour or a left-to-right gradient between two colours. Choose opacity and reapply the tint continuously. Status-bar content inside third-party apps is owned by the app process and cannot be reached by a SpringBoard-only tweak.",
+   "section": "Status Bar",
+   "file": "com.nexium.statusbarcolor-1.1.0.json",
+   "sha256": "6e7d4032db8dadaec324179383d4a0b1adffb1ffcb63dbd678277042a706a906"
+  }
+ ]
+}

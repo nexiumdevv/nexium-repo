@@ -1,0 +1,121 @@
+{
+ "id": "com.nexium.clockdate",
+ "name": "ClockDate",
+ "version": "1.0.1",
+ "author": "nexium",
+ "description": "Turns the status-bar clock into a compact two-line clock: time on top, date below. Choose left/center/right alignment, formats, sizes, and either a solid colour or a per-character gradient.",
+ "section": "Status Bar",
+ "prefs": [
+  {
+   "key": "style",
+   "title": "Clock colour style",
+   "kind": "choice",
+   "default": "Gradient",
+   "options": [
+    "Solid",
+    "Gradient"
+   ]
+  },
+  {
+   "key": "color",
+   "title": "Clock colour (solid / gradient start)",
+   "kind": "choice",
+   "default": "Cyan",
+   "options": [
+    "White",
+    "Black",
+    "Red",
+    "Green",
+    "Blue",
+    "Purple",
+    "Pink",
+    "Orange",
+    "Yellow",
+    "Cyan",
+    "Custom"
+   ]
+  },
+  {
+   "key": "color2",
+   "title": "Gradient end colour",
+   "kind": "choice",
+   "default": "Purple",
+   "options": [
+    "White",
+    "Black",
+    "Red",
+    "Green",
+    "Blue",
+    "Purple",
+    "Pink",
+    "Orange",
+    "Yellow",
+    "Cyan",
+    "Custom"
+   ]
+  },
+  {
+   "key": "customColor",
+   "title": "Custom start colour (#RRGGBB)",
+   "kind": "text",
+   "default": "#00E5FF"
+  },
+  {
+   "key": "customColor2",
+   "title": "Custom end colour (#RRGGBB)",
+   "kind": "text",
+   "default": "#B14CFF"
+  },
+  {
+   "key": "timeFormat",
+   "title": "Time format (NSDateFormatter)",
+   "kind": "text",
+   "default": "HH:mm"
+  },
+  {
+   "key": "dateFormat",
+   "title": "Date format (NSDateFormatter)",
+   "kind": "text",
+   "default": "E dd/MM"
+  },
+  {
+   "key": "timeSize",
+   "title": "Time font size",
+   "kind": "slider",
+   "default": 15,
+   "min": 8,
+   "max": 24,
+   "step": 1
+  },
+  {
+   "key": "dateSize",
+   "title": "Date font size",
+   "kind": "slider",
+   "default": 8,
+   "min": 5,
+   "max": 16,
+   "step": 1
+  },
+  {
+   "key": "alignment",
+   "title": "Clock alignment",
+   "kind": "choice",
+   "default": "Left",
+   "options": [
+    "Left",
+    "Center",
+    "Right"
+   ]
+  },
+  {
+   "key": "opacity",
+   "title": "Clock opacity (%)",
+   "kind": "slider",
+   "default": 100,
+   "min": 0,
+   "max": 100,
+   "step": 1
+  }
+ ],
+ "script": "// ClockDate for jinsb - two-line status-bar clock with date and a solid/gradient colour.\n// Based on the working native \"2nd\" tweak shipped with jinsb; hooks keep the system from\n// replacing our two-line attributed string, and tracked clock views are refreshed every second.\n\nconst C = { active: true, tracked: new Map(), lastText: \"\", lastSig: \"\", warned: false };\n\nconst PRESETS = {\n  White: \"#FFFFFF\", Black: \"#000000\", Red: \"#FF453A\", Green: \"#30D158\", Blue: \"#0A84FF\",\n  Purple: \"#BF5AF2\", Pink: \"#FF375F\", Orange: \"#FF9F0A\", Yellow: \"#FFD60A\", Cyan: \"#64D2FF\"\n};\n\nfunction hexRgb(name, custom) {\n  let hex = PRESETS[name] || custom || \"#FFFFFF\";\n  if (String(name) === \"Custom\") hex = custom || hex;\n  hex = String(hex).replace(\"#\", \"\");\n  if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];\n  if (!/^[0-9a-fA-F]{6}$/.test(hex)) hex = \"FFFFFF\";\n  return [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)];\n}\n\nfunction rgbColor(rgb) {\n  const rawOpacity = Number(pref(\"opacity\"));\n  const alpha = Math.max(0, Math.min(1, (isFinite(rawOpacity) ? rawOpacity : 100) / 100));\n  return cls(\"UIColor\").call(\"colorWithRed:green:blue:alpha:\", rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, alpha);\n}\n\nfunction uiColor(name, custom) {\n  return rgbColor(hexRgb(name, custom));\n}\n\nfunction mix(a, b, t) {\n  return [\n    Math.round(a[0] + (b[0] - a[0]) * t),\n    Math.round(a[1] + (b[1] - a[1]) * t),\n    Math.round(a[2] + (b[2] - a[2]) * t)\n  ];\n}\n\nfunction formatted(fmt, fallback) {\n  try {\n    const f = cls(\"NSDateFormatter\").alloc().call(\"init\");\n    f.call(\"setDateFormat:\", String(fmt || fallback));\n    return String(f.call(\"stringFromDate:\", cls(\"NSDate\").call(\"date\")));\n  } catch (e) {\n    return \"\";\n  }\n}\n\nfunction buildText() {\n  return formatted(pref(\"timeFormat\") || \"HH:mm\", \"HH:mm\") + \"\\n\" +\n    formatted(pref(\"dateFormat\") || \"E dd/MM\", \"E dd/MM\");\n}\n\nfunction buildAttributed(text) {\n  const startName = String(pref(\"color\") || \"Cyan\");\n  const endName = String(pref(\"color2\") || \"Purple\");\n  const start = hexRgb(startName, String(pref(\"customColor\") || \"#00E5FF\"));\n  const end = hexRgb(endName, String(pref(\"customColor2\") || \"#B14CFF\"));\n  const solid = String(pref(\"style\") || \"Gradient\") !== \"Gradient\";\n  const attr = cls(\"NSMutableAttributedString\").alloc().call(\"initWithString:attributes:\", text, {});\n  const newline = text.indexOf(\"\\n\");\n  const timeEnd = newline >= 0 ? newline : text.length;\n  const dateStart = newline + 1;\n  const timeFont = cls(\"UIFont\").call(\"systemFontOfSize:weight:\", Number(pref(\"timeSize\") || 15), 0.3);\n  const dateFont = cls(\"UIFont\").call(\"systemFontOfSize:weight:\", Number(pref(\"dateSize\") || 8), 0);\n  attr.call(\"addAttribute:value:range:\", \"NSFont\", timeFont, [0, timeEnd]);\n  if (dateStart < text.length) {\n    attr.call(\"addAttribute:value:range:\", \"NSFont\", dateFont, [dateStart, text.length - dateStart]);\n  }\n  if (solid) {\n    attr.call(\"addAttribute:value:range:\", \"NSColor\", rgbColor(start), [0, text.length]);\n  } else {\n    let visible = text.replace(/\\n/g, \"\").length;\n    let index = 0;\n    for (let i = 0; i < text.length; i++) {\n      if (text[i] === \"\\n\") continue;\n      const t = visible > 1 ? index / (visible - 1) : 0;\n      attr.call(\"addAttribute:value:range:\", \"NSColor\", rgbColor(mix(start, end, t)), [i, 1]);\n      index += 1;\n    }\n  }\n  return attr;\n}\n\nfunction alignValue() {\n  const name = String(pref(\"alignment\") || \"Left\");\n  return name === \"Center\" ? 1 : name === \"Right\" ? 2 : 0;\n}\n\nfunction draw(view) {\n  if (!view) return;\n  try {\n    const text = buildText();\n    if (!text || text.indexOf(\":\") < 0) return;\n    view.call(\"setNumberOfLines:\", 2);\n    view.call(\"setTextAlignment:\", alignValue());\n    view.call(\"setAttributedText:\", buildAttributed(text));\n    C.tracked.set(String(view), view);\n    if (C.tracked.size > 12) {\n      const first = C.tracked.keys().next().value;\n      C.tracked.delete(first);\n    }\n    if (!C.warned) { C.warned = true; log(\"ClockDate: applied two-line clock\"); }\n  } catch (e) {\n    if (!C.warned) { C.warned = true; log(\"ClockDate: failed: \" + e); }\n  }\n}\n\nfunction refresh(force) {\n  if (!C.active) return;\n  if (!C.tracked.size) {\n    try {\n      for (const view of views(\"STUIStatusBarStringView\")) {\n        let plain = \"\";\n        try { plain = String(view.call(\"text\")); } catch (e) {}\n        if (plain.indexOf(\":\") >= 0) draw(view);\n      }\n    } catch (e) {}\n  }\n  const text = buildText();\n  const sig = text + \"|\" + String(pref(\"style\")) + \"|\" + String(pref(\"color\")) + \"|\" +\n    String(pref(\"color2\")) + \"|\" + String(pref(\"alignment\"));\n  if (!force && text === C.lastText && sig === C.lastSig) return;\n  C.lastText = text; C.lastSig = sig;\n  for (const view of C.tracked.values()) {\n    try { view.call(\"setAttributedText:\", buildAttributed(text)); } catch (e) {}\n  }\n}\n\nhook(\"STUIStatusBarStringView\", \"setText:\", (self, orig, text) => {\n  const plain = String(text == null ? \"\" : text);\n  if (!C.active) { orig(text); return; }\n  if (plain.indexOf(\":\") >= 0 && plain.indexOf(\"\\n\") < 0) draw(self);\n  else orig(text);\n});\n\nhook(\"STUIStatusBarStringView\", \"setAttributedText:\", (self, orig, attr) => {\n  if (!C.active) { orig(attr); return; }\n  let plain = \"\";\n  try { plain = String(attr.call(\"string\")); } catch (e) {}\n  if (plain.indexOf(\":\") >= 0 && plain.indexOf(\"\\n\") < 0) draw(self);\n  else orig(attr);\n});\n\nhook(\"STUIStatusBarStringView\", \"applyStyleAttributes:\", (self, orig, attrs) => {\n  if (C.active) {\n    let plain = \"\";\n    try { plain = String(self.call(\"text\")); } catch (e) {}\n    if (plain.indexOf(\":\") >= 0 && plain.indexOf(\"\\n\") >= 0) return;\n  }\n  orig(attrs);\n});\n\nonSwitch(on => {\n  C.active = !!on;\n  if (!C.active) {\n    for (const view of C.tracked.values()) {\n      try {\n        view.call(\"setNumberOfLines:\", 1);\n        view.call(\"setTextAlignment:\", 1);\n        const time = formatted(pref(\"timeFormat\") || \"HH:mm\", \"HH:mm\");\n        if (time) view.call(\"setText:\", time);\n      } catch (e) {}\n    }\n    C.tracked.clear();\n  } else {\n    C.lastText = \"\"; C.lastSig = \"\"; C.warned = false;\n    refresh(true);\n  }\n});\n\nonPrefs(() => { C.lastText = \"\"; C.lastSig = \"\"; refresh(true); });\nevery(1.0, () => refresh(false));\n"
+}

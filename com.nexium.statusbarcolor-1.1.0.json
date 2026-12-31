@@ -1,0 +1,84 @@
+{
+ "id": "com.nexium.statusbarcolor",
+ "name": "StatusBarColor",
+ "version": "1.1.0",
+ "author": "nexium",
+ "description": "Tints status-bar glyphs with a solid colour or a left-to-right gradient between two colours. Choose opacity and reapply the tint continuously. Status-bar content inside third-party apps is owned by the app process and cannot be reached by a SpringBoard-only tweak.",
+ "section": "Status Bar",
+ "prefs": [
+  {
+   "key": "style",
+   "title": "Colour style",
+   "kind": "choice",
+   "default": "Solid",
+   "options": [
+    "Solid",
+    "Gradient"
+   ]
+  },
+  {
+   "key": "color",
+   "title": "Main colour / gradient start",
+   "kind": "choice",
+   "default": "White",
+   "options": [
+    "White",
+    "Black",
+    "Red",
+    "Green",
+    "Blue",
+    "Purple",
+    "Pink",
+    "Orange",
+    "Yellow",
+    "Cyan",
+    "Custom"
+   ]
+  },
+  {
+   "key": "color2",
+   "title": "Gradient end",
+   "kind": "choice",
+   "default": "Purple",
+   "options": [
+    "White",
+    "Black",
+    "Red",
+    "Green",
+    "Blue",
+    "Purple",
+    "Pink",
+    "Orange",
+    "Yellow",
+    "Cyan",
+    "Custom"
+   ]
+  },
+  {
+   "key": "customColor",
+   "title": "Custom start colour (#RRGGBB)",
+   "kind": "text",
+   "default": "#7AA2FF"
+  },
+  {
+   "key": "customColor2",
+   "title": "Custom gradient end (#RRGGBB)",
+   "kind": "text",
+   "default": "#BF5AF2"
+  },
+  {
+   "key": "opacity",
+   "title": "Color opacity (%)",
+   "kind": "slider",
+   "default": 100,
+   "min": 0,
+   "max": 100,
+   "step": 1
+  },
+  {
+   "kind": "note",
+   "title": "Gradient colours individual status-bar items from left to right; the clock can have a true per-character gradient with ClockDate."
+  }
+ ],
+ "script": "// StatusBarColor for jinsb - solid or left-to-right gradient tint for SpringBoard status-bar glyphs.\n// Whole status-bar roots are tinted when possible so rebuilt glyph views keep the colour.\n\nconst S = { active: true, cache: new Map(), prev: new Map(), logged: false, failed: false };\nconst ROOT_CLASSES = [\"STUIStatusBarWindow\", \"STUIStatusBar\", \"SBStatusBarWindow\", \"SBStatusBar\", \"_UIStatusBar\", \"UIStatusBar\"];\nconst LEAF_CLASSES = [\n  \"STUIStatusBarStringView\", \"STUIStatusBarWifiSignalView\", \"STUIStatusBarWifiSignalIconView\",\n  \"STUIStatusBarCellularSignalView\", \"STUIStatusBarCellularFlatSignalView\",\n  \"STUIStatusBarCellularSmallSignalView\", \"STUIStatusBarDualCellularSignalView\",\n  \"STUIStatusBarCellularNetworkTypeView\", \"STUIStatusBarStaticBatteryView\",\n  \"STUIStatusBarBatteryView\", \"STUIStatusBarBatteryPercentView\", \"STUIStatusBarBatteryBoltView\"\n];\nconst PRESETS = { white:\"#FFFFFF\", black:\"#000000\", red:\"#FF3B30\", green:\"#34C759\", blue:\"#0A84FF\",\n  purple:\"#BF5AF2\", pink:\"#FF375F\", orange:\"#FF9F0A\", yellow:\"#FFD60A\", cyan:\"#64D2FF\" };\nconst B64 = \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/\";\n\nfunction clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }\nfunction hexToRgb(hex) {\n  const m = /^#?([0-9a-fA-F]{6})$/.exec(String(hex || \"\"));\n  if (!m) return null;\n  const v = parseInt(m[1], 16);\n  return [(v >> 16) & 255, (v >> 8) & 255, v & 255];\n}\nfunction rgbToHex(rgb) {\n  return \"#\" + rgb.map(v => (\"0\" + clamp(Math.round(v), 0, 255).toString(16)).slice(-2)).join(\"\").toUpperCase();\n}\nfunction hexFor(name, custom) {\n  const key = String(name || \"White\").toLowerCase();\n  if (key === \"custom\") {\n    const m = /^#?([0-9a-fA-F]{6})$/.exec(String(custom || \"\").trim());\n    return m ? \"#\" + m[1].toUpperCase() : \"#FFFFFF\";\n  }\n  return PRESETS[key] || \"#FFFFFF\";\n}\nfunction b64(bytes) {\n  let out = \"\";\n  for (let i = 0; i < bytes.length; i += 3) {\n    const b0 = bytes[i], b1 = i + 1 < bytes.length ? bytes[i + 1] : 0, b2 = i + 2 < bytes.length ? bytes[i + 2] : 0;\n    const n = (b0 << 16) | (b1 << 8) | b2;\n    out += B64[(n >> 18) & 63] + B64[(n >> 12) & 63] +\n      (i + 1 < bytes.length ? B64[(n >> 6) & 63] : \"=\") +\n      (i + 2 < bytes.length ? B64[n & 63] : \"=\");\n  }\n  return out;\n}\nfunction makeFilter(hex, alpha) {\n  const key = hex + \"|\" + alpha.toFixed(3);\n  if (S.cache.has(key)) return S.cache.get(key);\n  const rgb = hexToRgb(hex);\n  if (!rgb) return null;\n  try {\n    const buf = new ArrayBuffer(80), f = new Float32Array(buf);\n    f[4] = rgb[0] / 255; f[9] = rgb[1] / 255; f[14] = rgb[2] / 255;\n    f[18] = alpha; f[19] = 0;\n    const data = cls(\"NSData\").alloc().call(\"initWithBase64EncodedString:options:\", b64(new Uint8Array(buf)), 0);\n    if (!data) return null;\n    const value = cls(\"NSValue\").call(\"valueWithBytes:objCType:\", data.call(\"bytes\"), \"{CAColorMatrix=ffffffffffffffffffff}\");\n    const filter = cls(\"CAFilter\").call(\"filterWithType:\", \"colorMatrix\");\n    if (!filter) return null;\n    filter.call(\"setValue:forKey:\", value, \"inputColorMatrix\");\n    S.cache.set(key, filter);\n    return filter;\n  } catch (e) { return null; }\n}\nfunction settings() {\n  const style = String(pref(\"style\") || \"Solid\");\n  const rawOpacity = Number(pref(\"opacity\"));\n  const alpha = clamp((isFinite(rawOpacity) ? rawOpacity : 100) / 100, 0, 1);\n  const startHex = hexFor(pref(\"color\") || \"White\", pref(\"customColor\"));\n  const endHex = hexFor(pref(\"color2\") || \"Purple\", pref(\"customColor2\"));\n  return { style, alpha, startHex, endHex, startRgb: hexToRgb(startHex), endRgb: hexToRgb(endHex) };\n}\nfunction viewsOf(names) {\n  const out = [];\n  for (const name of names) {\n    let list = [];\n    try { list = views(name); } catch (e) { list = []; }\n    if (!Array.isArray(list)) continue;\n    for (const v of list) if (v) out.push(v);\n  }\n  return out;\n}\nfunction clockHasDate() {\n  for (const v of viewsOf([\"STUIStatusBarStringView\"])) {\n    try { if (String(v.call(\"text\")).indexOf(\"\\n\") >= 0) return true; } catch (e) {}\n  }\n  return false;\n}\nfunction screenWidth() {\n  try { const b = cls(\"UIScreen\").call(\"mainScreen\").call(\"bounds\"); if (b && b.length >= 3 && Number(b[2]) > 0) return Number(b[2]); } catch (e) {}\n  return 390;\n}\nfunction apply() {\n  if (!S.active) return;\n  const st = settings();\n  const skipRoot = clockHasDate();\n  const width = screenWidth();\n  const targets = [];\n  if (!skipRoot) {\n    for (const v of viewsOf(ROOT_CLASSES)) targets.push({ view: v, root: true });\n  }\n  for (const v of viewsOf(LEAF_CLASSES)) {\n    let hiddenByClock = false;\n    try {\n      if (String(v.call(\"description\")).indexOf(\"StringView\") >= 0 &&\n          String(v.call(\"text\")).indexOf(\"\\n\") >= 0) hiddenByClock = true;\n    } catch (e) {}\n    if (!hiddenByClock) targets.push({ view: v, root: false });\n  }\n  const seen = new Set();\n  let count = 0, filtered = 0;\n  for (const item of targets) {\n    const view = item.view;\n    let key = \"\";\n    try { key = String(view); } catch (e) { continue; }\n    if (seen.has(key)) continue;\n    seen.add(key);\n    let layer = null;\n    try { layer = view.call(\"layer\"); } catch (e) {}\n    if (!layer) continue;\n    let hex = st.startHex;\n    if (st.style === \"Gradient\" && !item.root) {\n      try {\n        const f = view.call(\"frame\");\n        if (f && f.length >= 4) {\n          const center = (Number(f[0]) + Number(f[2]) / 2) / width;\n          const t = clamp(center, 0, 1);\n          hex = rgbToHex([\n            st.startRgb[0] + (st.endRgb[0] - st.startRgb[0]) * t,\n            st.startRgb[1] + (st.endRgb[1] - st.startRgb[1]) * t,\n            st.startRgb[2] + (st.endRgb[2] - st.startRgb[2]) * t\n          ]);\n        }\n      } catch (e) {}\n    }\n    const filter = makeFilter(hex, st.alpha);\n    if (!filter) continue;\n    if (!S.prev.has(key)) {\n      let prev = null;\n      try { const p = layer.call(\"filters\"); if (Array.isArray(p)) prev = p; } catch (e) {}\n      S.prev.set(key, { layer, prev });\n    } else {\n      S.prev.get(key).layer = layer;\n    }\n    try { layer.call(\"setFilters:\", [filter]); count += 1; filtered += 1; } catch (e) {}\n  }\n  for (const [key, entry] of Array.from(S.prev.entries())) {\n    if (seen.has(key)) continue;\n    try { entry.layer.call(\"setFilters:\", entry.prev || []); } catch (e) {}\n    S.prev.delete(key);\n  }\n  if (!S.logged && count) {\n    S.logged = true;\n    log(\"StatusBarColor: tinted \" + count + \" status-bar layers, style=\" + st.style +\n        (skipRoot ? \" (clock-date active, leaf mode)\" : \" (with root layers)\"));\n  }\n}\nfunction restore() {\n  for (const entry of S.prev.values()) {\n    try { entry.layer.call(\"setFilters:\", entry.prev || []); } catch (e) {}\n  }\n  S.prev.clear();\n}\nonSwitch(on => {\n  S.active = !!on;\n  if (S.active) { S.logged = false; apply(); } else restore();\n});\nonPrefs(() => { S.logged = false; S.cache.clear(); apply(); });\nevery(1.0, apply);\napply();\n"
+}

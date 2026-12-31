@@ -1,0 +1,38 @@
+{
+ "id": "com.nexium.switcherpop",
+ "name": "SwitcherPop",
+ "version": "1.0.0",
+ "author": "nexium",
+ "description": "App Switcher cards pop in with a springy scale and slight rotation whenever the switcher appears or a new card is added.",
+ "section": "App Switcher",
+ "prefs": [
+  {
+   "key": "duration",
+   "title": "Pop duration (s)",
+   "kind": "slider",
+   "default": 0.42,
+   "min": 0.2,
+   "max": 1,
+   "step": 0.02
+  },
+  {
+   "key": "scale",
+   "title": "Start scale (%)",
+   "kind": "slider",
+   "default": 78,
+   "min": 40,
+   "max": 100,
+   "step": 1
+  },
+  {
+   "key": "rotation",
+   "title": "Start rotation (degrees)",
+   "kind": "slider",
+   "default": -8,
+   "min": -35,
+   "max": 35,
+   "step": 1
+  }
+ ],
+ "script": "// SwitcherPop for jinsb - springy entrance animation for App Switcher cards.\n\nconst P = { last: new Map(), logged: false };\n\nfunction clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }\nfunction timing() {\n  try { return cls(\"CAMediaTimingFunction\").call(\"functionWithName:\", \"easeOut\"); } catch (e) { return null; }\n}\nfunction numberPref(key, fallback, lo, hi) {\n  const n = Number(pref(key));\n  return clamp(isFinite(n) ? n : fallback, lo, hi);\n}\nfunction pop(view) {\n  if (!view) return;\n  let key = \"\";\n  try { key = String(view); } catch (e) { return; }\n  const now = Date.now();\n  const seen = P.last.get(key);\n  if (seen && now - seen < 700) return;\n  P.last.set(key, now);\n  if (P.last.size > 256) P.last.clear();\n  try {\n    const win = view.call(\"window\");\n    if (!win) return;\n    const layer = view.call(\"layer\");\n    if (!layer) return;\n    const duration = numberPref(\"duration\", 0.42, 0.2, 1);\n    const startScale = numberPref(\"scale\", 78, 40, 100) / 100;\n    const startRot = numberPref(\"rotation\", -8, -35, 35) * Math.PI / 180;\n    const scale = cls(\"CAKeyframeAnimation\").call(\"animationWithKeyPath:\", \"transform.scale\");\n    scale.call(\"setValues:\", [startScale, 1.055, 0.985, 1.0]);\n    scale.call(\"setKeyTimes:\", [0, 0.58, 0.82, 1]);\n    scale.call(\"setDuration:\", duration);\n    const tf = timing();\n    if (tf) scale.call(\"setTimingFunction:\", tf);\n    layer.call(\"addAnimation:forKey:\", scale, \"nexium.switcherpop.scale\");\n    if (Math.abs(startRot) > 0.0001) {\n      const rot = cls(\"CAKeyframeAnimation\").call(\"animationWithKeyPath:\", \"transform.rotation.z\");\n      rot.call(\"setValues:\", [startRot, -startRot * 0.18, 0]);\n      rot.call(\"setKeyTimes:\", [0, 0.72, 1]);\n      rot.call(\"setDuration:\", duration);\n      if (tf) rot.call(\"setTimingFunction:\", tf);\n      layer.call(\"addAnimation:forKey:\", rot, \"nexium.switcherpop.rotate\");\n    }\n    if (!P.logged) { P.logged = true; log(\"SwitcherPop: card entrance animation active\"); }\n  } catch (e) {}\n}\nfunction popAll() {\n  try { for (const view of views(\"SBFluidSwitcherItemContainer\")) pop(view); } catch (e) {}\n}\n\ntry {\n  hook(\"SBFluidSwitcherItemContainer\", \"didMoveToWindow\", (self, orig) => {\n    orig();\n    pop(self);\n  });\n} catch (e) {}\nfor (const name of [\"SBFluidSwitcherViewController\", \"SBMainSwitcherViewController\", \"SBGridSwitcherViewController\"]) {\n  try {\n    hook(name, \"viewDidAppear:\", (self, orig, animated) => {\n      orig(animated);\n      after(0.03, popAll);\n    });\n  } catch (e) {}\n}\nonSwitch(() => { P.last.clear(); P.logged = false; });\n"
+}

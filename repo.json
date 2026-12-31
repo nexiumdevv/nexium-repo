@@ -3,14 +3,44 @@
  "description": "DuoIcons and other SpringBoard tweaks for iOS 27.",
  "packages": [
   {
+   "id": "com.nexium.bannerdrop",
+   "name": "BannerDrop",
+   "version": "1.0.0",
+   "author": "nexium",
+   "description": "Incoming banners drop in from above with a small bounce, tilt and fade, then settle into the normal position.",
+   "section": "Notifications",
+   "file": "com.nexium.bannerdrop-1.0.0.json",
+   "sha256": "e0940aaf8af4321eac7581989dd23ae3e237feb095ecfd18068280bdf4dbd984"
+  },
+  {
+   "id": "com.nexium.cchud",
+   "name": "ControlCenterHUD",
+   "version": "1.0.1",
+   "author": "nexium",
+   "description": "Adds a floating sparkle button to Control Center. Tapping it plays a chosen sound and shows a HUD with a configurable image, blur, rotation, colours and auto-hide time.",
+   "section": "Control Center",
+   "file": "com.nexium.cchud-1.0.1.json",
+   "sha256": "3aadd8b2bcda4ed77aff9f6f8f3295ad8057c74859101180c65c509709960ed3"
+  },
+  {
    "id": "com.nexium.homebar",
    "name": "HomeBar",
-   "version": "1.0.7",
+   "version": "1.0.9",
    "author": "nexium",
    "description": "A permanently visible, custom-coloured home indicator. A transparent high-level SpringBoard window draws a rounded pill at the bottom of the screen over apps, so the bar stays visible instead of fading out.",
    "section": "Home Screen",
-   "file": "com.nexium.homebar-1.0.7.json",
-   "sha256": "e9cbf2d2ff5d22e4801b4054e893b9bab4383731e1ce9f1db7600f8aa180fe67"
+   "file": "com.nexium.homebar-1.0.9.json",
+   "sha256": "3a5b689718e98480ad7c9009df9cad7b9ab9c41bc7649f6d167f1ac9e2620a04"
+  },
+  {
+   "id": "com.nexium.notifypop",
+   "name": "NotifyPop",
+   "version": "1.0.0",
+   "author": "nexium",
+   "description": "Notification list cells spring into view with a quick scale and rotation. Works for notifications in Notification Center and on the Lock Screen.",
+   "section": "Notifications",
+   "file": "com.nexium.notifypop-1.0.0.json",
+   "sha256": "a3da387e9558bca654bbbac7e562ed5c832c093c21259b40c1a6a1c174c4f938"
   },
   {
    "id": "com.nexium.suckclose",
@@ -21,6 +51,16 @@
    "section": "App Switcher",
    "file": "com.nexium.suckclose-1.0.1.json",
    "sha256": "c335c4477ba615bba344737fc80749dde8cc8d82e93d13f1962b8595ef158c01"
+  },
+  {
+   "id": "com.nexium.switcherpop",
+   "name": "SwitcherPop",
+   "version": "1.0.0",
+   "author": "nexium",
+   "description": "App Switcher cards pop in with a springy scale and slight rotation whenever the switcher appears or a new card is added.",
+   "section": "App Switcher",
+   "file": "com.nexium.switcherpop-1.0.0.json",
+   "sha256": "a566402a9b6823f7baaebd16e0a4a42eda2b3d70b2f8a480a62b012a9fed285e"
   }
  ]
 }

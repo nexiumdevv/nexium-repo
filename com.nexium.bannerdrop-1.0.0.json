@@ -1,0 +1,38 @@
+{
+ "id": "com.nexium.bannerdrop",
+ "name": "BannerDrop",
+ "version": "1.0.0",
+ "author": "nexium",
+ "description": "Incoming banners drop in from above with a small bounce, tilt and fade, then settle into the normal position.",
+ "section": "Notifications",
+ "prefs": [
+  {
+   "key": "duration",
+   "title": "Drop duration (s)",
+   "kind": "slider",
+   "default": 0.55,
+   "min": 0.25,
+   "max": 1.2,
+   "step": 0.05
+  },
+  {
+   "key": "drop",
+   "title": "Drop height (pt)",
+   "kind": "slider",
+   "default": 90,
+   "min": 20,
+   "max": 260,
+   "step": 5
+  },
+  {
+   "key": "rotation",
+   "title": "Tilt (degrees)",
+   "kind": "slider",
+   "default": -4,
+   "min": -15,
+   "max": 15,
+   "step": 1
+  }
+ ],
+ "script": "// BannerDrop for jinsb - incoming notification banners drop, tilt and settle.\n\nconst P = { last: new Map(), logged: false };\nfunction clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }\nfunction timing() {\n  try { return cls(\"CAMediaTimingFunction\").call(\"functionWithName:\", \"easeOut\"); } catch (e) { return null; }\n}\nfunction numberPref(key, fallback, lo, hi) {\n  const n = Number(pref(key));\n  return clamp(isFinite(n) ? n : fallback, lo, hi);\n}\nfunction drop(view) {\n  if (!view) return;\n  let key = \"\";\n  try { key = String(view); } catch (e) { return; }\n  const now = Date.now();\n  const seen = P.last.get(key);\n  if (seen && now - seen < 900) return;\n  P.last.set(key, now);\n  if (P.last.size > 256) P.last.clear();\n  try {\n    if (!view.call(\"window\")) return;\n    const layer = view.call(\"layer\");\n    if (!layer) return;\n    const duration = numberPref(\"duration\", 0.55, 0.25, 1.2);\n    const height = numberPref(\"drop\", 90, 20, 260);\n    const startRot = numberPref(\"rotation\", -4, -15, 15) * Math.PI / 180;\n    const translate = cls(\"CAKeyframeAnimation\").call(\"animationWithKeyPath:\", \"transform.translation.y\");\n    translate.call(\"setValues:\", [-height, -height * 0.55, 6, -2, 0]);\n    translate.call(\"setKeyTimes:\", [0, 0.36, 0.74, 0.9, 1]);\n    translate.call(\"setDuration:\", duration);\n    const tf = timing();\n    if (tf) translate.call(\"setTimingFunction:\", tf);\n    layer.call(\"addAnimation:forKey:\", translate, \"nexium.bannerdrop.y\");\n    const opacity = cls(\"CAKeyframeAnimation\").call(\"animationWithKeyPath:\", \"opacity\");\n    opacity.call(\"setValues:\", [0, 1, 1]);\n    opacity.call(\"setKeyTimes:\", [0, 0.24, 1]);\n    opacity.call(\"setDuration:\", duration);\n    layer.call(\"addAnimation:forKey:\", opacity, \"nexium.bannerdrop.opacity\");\n    if (Math.abs(startRot) > 0.0001) {\n      const rot = cls(\"CAKeyframeAnimation\").call(\"animationWithKeyPath:\", \"transform.rotation.z\");\n      rot.call(\"setValues:\", [startRot, -startRot * 0.25, 0]);\n      rot.call(\"setKeyTimes:\", [0, 0.68, 1]);\n      rot.call(\"setDuration:\", duration);\n      if (tf) rot.call(\"setTimingFunction:\", tf);\n      layer.call(\"addAnimation:forKey:\", rot, \"nexium.bannerdrop.rotate\");\n    }\n    if (!P.logged) { P.logged = true; log(\"BannerDrop: banner entrance animation active\"); }\n  } catch (e) {}\n}\nfor (const name of [\"NCNotificationShortLookView\", \"NCNotificationBannerView\"]) {\n  try {\n    hook(name, \"didMoveToWindow\", (self, orig) => {\n      orig();\n      drop(self);\n    });\n  } catch (e) {}\n}\nonSwitch(() => { P.last.clear(); P.logged = false; });\n"
+}

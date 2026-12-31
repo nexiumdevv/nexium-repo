@@ -1,0 +1,26 @@
+{
+ "name": "Nexium Tweaks",
+ "description": "DuoIcons and other SpringBoard tweaks for iOS 27.",
+ "packages": [
+  {
+   "id": "com.nexium.homebar",
+   "name": "HomeBar",
+   "version": "1.0.5",
+   "author": "nexium",
+   "description": "A permanently visible, custom-coloured home indicator. A transparent high-level SpringBoard window draws a rounded pill at the bottom of the screen over apps, so the bar stays visible instead of fading out.",
+   "section": "Home Screen",
+   "file": "com.nexium.homebar-1.0.5.json",
+   "sha256": "2fbedcd990204c34885ed6cbb442cccf9a6ff178be09320acc5458568055d9f6"
+  },
+  {
+   "id": "com.nexium.suckclose",
+   "name": "SuckClose",
+   "version": "1.0.1",
+   "author": "nexium",
+   "description": "Changes only the App Switcher close animation. When an app card is swiped up and closed, it spins, tilts and gets sucked to the side instead of flying straight up. Opening apps is untouched.",
+   "section": "App Switcher",
+   "file": "com.nexium.suckclose-1.0.1.json",
+   "sha256": "c335c4477ba615bba344737fc80749dde8cc8d82e93d13f1962b8595ef158c01"
+  }
+ ]
+}

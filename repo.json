@@ -3,57 +3,24 @@
  "description": "DuoIcons and other SpringBoard tweaks for iOS 27.",
  "packages": [
   {
-   "id": "com.nexium.duoicons",
-   "name": "DuoIcons",
-   "version": "2.0.0",
-   "author": "nexium",
-   "description": "iPhone Duo circular status indicator: battery arc around the Wi-Fi fan, with four cellular dots below. Hides the native status glyphs while enabled and restores them on switch-off.",
-   "section": "Status Bar",
-   "only": "bar",
-   "file": "com.nexium.duoicons-2.0.0.json",
-   "sha256": "34ecd73fd5191b8933a9270c589729186891feff2ba255371ef407a1884f5c04",
-   "icon": "com.nexium.duoicons.png"
-  },
-  {
    "id": "com.nexium.gravitation",
    "name": "Gravitation",
-   "version": "1.0.0",
+   "version": "1.1.0",
    "author": "nexium",
    "description": "Shake the iPhone to unhinge Home Screen icons. UIKit Dynamics makes them fall and collide; CoreMotion steers gravity as you tilt; shake again to put the icons back. JS port inspired by Kritanta's Gravitation.",
    "section": "Home Screen",
-   "file": "com.nexium.gravitation-1.0.0.json",
-   "sha256": "e6da4ee7b65433853979f3c659532e1ae5893760b7a6a66b1cc7029de7dba3ff"
+   "file": "com.nexium.gravitation-1.1.0.json",
+   "sha256": "8ca16dc4845df19ddf0a3e83c1e7f334ab0360ae491e93b2f24b248ee21c4371"
   },
   {
    "id": "com.nexium.homebar",
    "name": "HomeBar",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "author": "nexium",
    "description": "A permanently visible, custom-coloured home indicator. A transparent high-level SpringBoard window draws a rounded pill at the bottom of the screen over apps, so the bar stays visible instead of fading out.",
    "section": "Home Screen",
-   "file": "com.nexium.homebar-1.0.0.json",
-   "sha256": "a50738df4c5f0fc89474fff90d75f52c784e524c2a7c8789dd83fe5ff23a93df"
-  },
-  {
-   "id": "com.nexium.homescreen18",
-   "name": "HomeScreen18",
-   "version": "1.0.0",
-   "author": "nexium",
-   "description": "Brings the colourful, non-glass iOS 18-style app icons back to iOS 27 by forcing the light SBHIconImageAppearance (hasGlass = NO) on every Home Screen and Dock icon.",
-   "section": "Home Screen",
-   "file": "com.nexium.homescreen18-1.0.0.json",
-   "sha256": "ad13544ccfaaf0d150827f3975f636a274f6c9ead9665b8d5c697e04ce24f0fa"
-  },
-  {
-   "id": "com.nexium.snow",
-   "name": "Snow",
-   "version": "1.0.0",
-   "author": "nexium",
-   "description": "Wintry snowfall over the Home Screen, Lock Screen, notifications and the music player, in the spirit of Stella. Flakes are real SpringBoard UIImageViews animated with Core Animation.",
-   "section": "Home Screen",
-   "file": "com.nexium.snow-1.0.0.json",
-   "sha256": "22c6c988b352da2bcec3725f9e68eca5afd628d5ddf660bc4a6bacb9b3b7c02f",
-   "icon": "com.nexium.snow.png"
+   "file": "com.nexium.homebar-1.0.1.json",
+   "sha256": "b42534f0cd7d68620085990a983e5088754076ce2312ee19cb3a7265d4aaa2cd"
   }
  ]
 }

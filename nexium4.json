@@ -1,0 +1,56 @@
+{
+ "name": "Nexium Tweaks",
+ "description": "DuoIcons and other SpringBoard tweaks for iOS 27.",
+ "packages": [
+  {
+   "id": "com.nexium.applabelcolor",
+   "name": "AppLabelColor",
+   "version": "1.0.2",
+   "author": "nexium",
+   "description": "Tints the names under Home Screen and Dock icons with a chosen colour. The colour is re-applied continuously so rebuilt labels keep it.",
+   "section": "Home Screen",
+   "file": "com.nexium.applabelcolor-1.0.2.json",
+   "sha256": "3f6c55feaae4e320fc659f3717d93e4128e7d1884b909531aa6928de27053035"
+  },
+  {
+   "id": "com.nexium.clockdate",
+   "name": "ClockDate",
+   "version": "1.0.0",
+   "author": "nexium",
+   "description": "Turns the status-bar clock into a compact two-line clock: time on top, date below. Choose left/center/right alignment, formats, sizes, and either a solid colour or a per-character gradient.",
+   "section": "Status Bar",
+   "file": "com.nexium.clockdate-1.0.0.json",
+   "sha256": "a7aa851a5da1b75db19ebc8347a69871c44943e8ee53e72b5ba341222da93e64"
+  },
+  {
+   "id": "com.nexium.homebar",
+   "name": "HomeBar",
+   "version": "1.0.2",
+   "author": "nexium",
+   "description": "A permanently visible, custom-coloured home indicator. A transparent high-level SpringBoard window draws a rounded pill at the bottom of the screen over apps, so the bar stays visible instead of fading out.",
+   "section": "Home Screen",
+   "file": "com.nexium.homebar-1.0.2.json",
+   "sha256": "03faf72f10da0ae3c47bb9e3d9fc3800d76083c4708157c6d6217d6d5a722fa7"
+  },
+  {
+   "id": "com.nexium.notificationcolor",
+   "name": "NotificationColor",
+   "version": "1.0.1",
+   "author": "nexium",
+   "description": "Tints notification banners and notification list cells with a chosen colour using a live colorMatrix filter.",
+   "section": "Notification Center",
+   "file": "com.nexium.notificationcolor-1.0.1.json",
+   "sha256": "61dd36d99432ac2f8190085f0d9e34a71e96c870428ca1ad3e1b138c6293ab62"
+  },
+  {
+   "id": "com.nexium.statusbarcolor",
+   "name": "StatusBarColor",
+   "version": "1.0.2",
+   "author": "nexium",
+   "description": "Tints the whole SpringBoard status bar (clock, Wi-Fi, cellular, network text and battery glyphs) with a chosen colour. The colour is re-applied continuously so it survives status-bar rebuilds.",
+   "section": "Status Bar",
+   "file": "com.nexium.statusbarcolor-1.0.2.json",
+   "sha256": "cecc8873b5f455d83429f5bfc838057cbef224a3d7103269c87e98d3ec25babf"
+  }
+ ]
+}

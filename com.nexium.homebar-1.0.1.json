@@ -1,0 +1,88 @@
+{
+ "id": "com.nexium.homebar",
+ "name": "HomeBar",
+ "version": "1.0.1",
+ "author": "nexium",
+ "description": "A permanently visible, custom-coloured home indicator. A transparent high-level SpringBoard window draws a rounded pill at the bottom of the screen over apps, so the bar stays visible instead of fading out.",
+ "section": "Home Screen",
+ "prefs": [
+  {
+   "key": "color",
+   "title": "Home bar color",
+   "kind": "choice",
+   "default": "White",
+   "options": [
+    "White",
+    "Black",
+    "Red",
+    "Green",
+    "Blue",
+    "Purple",
+    "Pink",
+    "Orange",
+    "Yellow",
+    "Cyan",
+    "Custom"
+   ]
+  },
+  {
+   "key": "style",
+   "title": "Fill style",
+   "kind": "choice",
+   "default": "Solid",
+   "options": [
+    "Solid",
+    "Sunset",
+    "Ocean",
+    "Aurora",
+    "Fire",
+    "Candy",
+    "Mint"
+   ]
+  },
+  {
+   "key": "customColor",
+   "title": "Custom color (#RRGGBB)",
+   "kind": "text",
+   "default": "#FF2D55"
+  },
+  {
+   "key": "width",
+   "title": "Width (pt)",
+   "kind": "slider",
+   "default": 150,
+   "min": 60,
+   "max": 260,
+   "step": 1
+  },
+  {
+   "key": "height",
+   "title": "Height (pt)",
+   "kind": "slider",
+   "default": 9,
+   "min": 3,
+   "max": 20,
+   "step": 1
+  },
+  {
+   "key": "bottomInset",
+   "title": "Bottom inset (pt)",
+   "kind": "slider",
+   "default": 7,
+   "min": 0,
+   "max": 30,
+   "step": 1
+  },
+  {
+   "key": "keepNative",
+   "title": "Keep native SpringBoard home bar visible",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "The coloured pill is drawn by a SpringBoard overlay window, so it stays visible over apps. Turn the tweak off to restore the stock bar."
+  }
+ ],
+ "script": "// HomeBar for jinsb - a permanent, custom-coloured home indicator for iOS 27.\n// A transparent high-level SpringBoard UIWindow (level 100000000) draws a rounded pill at the\n// bottom of the screen over apps, while SpringBoard's own home grabber is hidden.\n\nconst GRADIENTS = {\"sunset\":\"iVBORw0KGgoAAAANSUhEUgAAAQAAAAAQCAIAAAB2sTYeAAAAYklEQVR42u3TMQqAMAyG0fxe1BN4/1HHglDIUqj43lAIlJDly31eVVWp8c7G5rf3mAU7FyyZ7syuhzXH7HpYc0mWHnYU/JgAEAAIAAQAAgABgABAACAAEAAIAAQAAgABwJc9SrwCU1tfI2wAAAAASUVORK5CYII=\",\"ocean\":\"iVBORw0KGgoAAAANSUhEUgAAAQAAAAAQCAIAAAB2sTYeAAAAoUlEQVR42u3TQQrDMAwFUak36Zl7kR6xqzQKloK3pW8gIJDt/MiZfL7eEZEZERkRtf4+R+NS57K+to+iLjzrHDvXzaXONtmcqr4qp6TZp6qrNlO1CUvjPDfjbqzZ5chl4k2UnblN4xoG0M1t7xK3Um1e4vJbdh8/X+LluHXvI4A/hgAgAEAAgAAAAQACAAQACAAQACAAQACAAAABAAIAv8wH9NgCT0nK0IIAAAAASUVORK5CYII=\",\"aurora\":\"iVBORw0KGgoAAAANSUhEUgAAAQAAAAAQCAIAAAB2sTYeAAAAuklEQVR42u2TSQ7DMAwDyf7/Y32VerAdeQd6LDpzCMLAshQKtN5hSQpbUnmXq5QV9Wn5kS4f6/muMCzJ8iLL+XZPK3fknU3W7qMsTUfZurfZtrIrTJktNv/SyWzxyDTk5k8Of/dnNmQZPtzL2Z+uu+RFLsPfDTktd5Db5e78SZ+/3vXGn9NyR3+m5R79GQx5CeCPIQBAAAAIAAABACAAAAQAgAAAEAAAAgBAAAAIAAABACAAAAQA4Jf5ADOdZE0WkbBlAAAAAElFTkSuQmCC\",\"fire\":\"iVBORw0KGgoAAAANSUhEUgAAAQAAAAAQCAIAAAB2sTYeAAAAc0lEQVR42u3TsQ2DUBBEwV06cBXuvzR3QEpgxL+AADETICF9nTZ5/X0/aZKsftvJ43TyOFm+P9t8/O3ocsczesPmq/vndzqe0Rs2/7u/drPjGR1t3gIvJgAEAAIAAYAAQAAgABAACAAEAAIAAYAAQADwZDvhPQHdWZzfkgAAAABJRU5ErkJggg==\",\"candy\":\"iVBORw0KGgoAAAANSUhEUgAAAQAAAAAQCAIAAAB2sTYeAAAAnUlEQVR42u3Tyw6CMBAF0Bm/01/xz03qgiItFFMXLIznLAiBm3Z43HzeHyUiIktEZL7PS2Qsx9zO691c820y1/znZLPalmz2/To5ue8wWVe7apia7Ic5TR5WWx5kt9o4mf0na2aeSI4uZv8++7d65TCj5Mm+UxMe/97+w90C/pgCoACgAKAAoACgAKAAoACgAKAAoACgAKAAoADwy16iBJQHApKF7AAAAABJRU5ErkJggg==\",\"mint\":\"iVBORw0KGgoAAAANSUhEUgAAAQAAAAAQCAIAAAB2sTYeAAAAmUlEQVR42u3TwQ2DMAwFULurdaxO3CnMJRItRImvVd87IIIsMHF+Pt+viIjIGHJc81zWpOCjcqw2BXV5nrc3rG8yIrI2lZf6djOT/ndd5baZ71flvKBW/9ttps7+e83M5lWx3IFc7nbcTku2JzubV22/1ZhXNc7bI+CPCQACAAIAAgACAAIAAgACAAIAAgACAAIAAgACAL/sAIQ9DSjsXD9GAAAAAElFTkSuQmCC\"};\n\nconst B = { win: null, root: null, pill: null, grad: null, active: true, failed: false, logged: false,\n  hidden: new Map(), lastFrame: \"\", lastRadius: -1, lastColorHex: \"\", lastColor: null,\n  lastStyle: \"\", lastGradImage: null };\n\nfunction responds(obj, sel) {\n  if (!obj) return false;\n  try { return !!obj.call(\"respondsToSelector:\", sel); } catch (e) { return false; }\n}\n\nfunction clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }\n\nfunction uiColor(name) {\n  try { const c = cls(\"UIColor\"); return c ? c.call(name) : null; } catch (e) { return null; }\n}\n\nfunction makeImage(b64) {\n  try {\n    const data = cls(\"NSData\").alloc().call(\"initWithBase64EncodedString:options:\", b64, 0);\n    return data ? cls(\"UIImage\").call(\"imageWithData:\", data) : null;\n  } catch (e) { return null; }\n}\n\nfunction colorFromHex(hex) {\n  const m = /^#?([0-9a-fA-F]{6})$/.exec(String(hex || \"\").trim());\n  if (!m) return null;\n  const v = parseInt(m[1], 16);\n  const r = ((v >> 16) & 255) / 255, g = ((v >> 8) & 255) / 255, b = (v & 255) / 255;\n  try { return cls(\"UIColor\").call(\"colorWithRed:green:blue:alpha:\", r, g, b, 1); } catch (e) { return null; }\n}\n\nconst PRESETS = {\n  white: \"#FFFFFF\", black: \"#000000\", red: \"#FF3B30\", green: \"#34C759\", blue: \"#0A84FF\",\n  purple: \"#AF52DE\", pink: \"#FF2D55\", orange: \"#FF9500\", yellow: \"#FFCC00\", cyan: \"#32ADE6\"\n};\n\nfunction wantedColor() {\n  const mode = String(pref(\"color\") || \"White\").toLowerCase();\n  let hex = PRESETS[mode] || \"#FFFFFF\";\n  if (mode === \"custom\") hex = String(pref(\"customColor\") || \"#FF2D55\").trim();\n  return { hex, color: colorFromHex(hex) || colorFromHex(\"#FFFFFF\") };\n}\n\nfunction ensureWindow() {\n  if (B.win) return true;\n  try {\n    const app = cls(\"UIApplication\").call(\"sharedApplication\");\n    const screen = cls(\"UIScreen\").call(\"mainScreen\");\n    if (!app || !screen) return false;\n    const bounds = screen.call(\"bounds\");\n    let scene = null;\n    try {\n      const k = app.call(\"keyWindow\");\n      if (k) scene = k.call(\"windowScene\");\n    } catch (e) {}\n    if (!scene) {\n      try {\n        const all = app.call(\"connectedScenes\").call(\"allObjects\");\n        if (all && all.length) scene = all[0];\n      } catch (e) {}\n    }\n    const win = scene\n      ? cls(\"UIWindow\").alloc().call(\"initWithWindowScene:\", scene)\n      : cls(\"UIWindow\").alloc().call(\"initWithFrame:\", bounds);\n    if (!win) return false;\n    win.call(\"setFrame:\", bounds);\n    win.call(\"setWindowLevel:\", 2000000000);\n    win.call(\"setBackgroundColor:\", uiColor(\"clearColor\"));\n    win.call(\"setUserInteractionEnabled:\", false);\n    win.call(\"setHidden:\", true);\n    const vc = cls(\"UIViewController\").alloc().call(\"init\");\n    const root = vc.call(\"view\");\n    root.call(\"setBackgroundColor:\", uiColor(\"clearColor\"));\n    root.call(\"setUserInteractionEnabled:\", false);\n    win.call(\"setRootViewController:\", vc);\n    const pill = cls(\"UIView\").alloc().call(\"init\");\n    pill.call(\"setUserInteractionEnabled:\", false);\n    pill.call(\"setClipsToBounds:\", true);\n    root.call(\"addSubview:\", pill);\n    const grad = cls(\"UIImageView\").alloc().call(\"init\");\n    grad.call(\"setUserInteractionEnabled:\", false);\n    grad.call(\"setHidden:\", true);\n    pill.call(\"addSubview:\", grad);\n    B.grad = grad;\n    B.win = win; B.root = root; B.pill = pill;\n    whenGone(win, \"setHidden:\", 1);\n    return true;\n  } catch (e) {\n    if (!B.failed) { B.failed = true; log(\"HomeBar: window creation failed: \" + e); }\n    return false;\n  }\n}\n\nfunction nativeGrabbers() {\n  let out = [];\n  for (const name of [\"SBHomeGrabberView\", \"MTLumaDodgePillView\", \"SBHomeIndicatorView\",\n    \"UIHomeIndicatorView\", \"_UIHomeIndicatorView\", \"SBHomeGrabber\", \"SBHomeGrabberPillView\"]) {\n    try {\n      const list = views(name);\n      if (Array.isArray(list)) for (const v of list) if (v) out.push(v);\n    } catch (e) {}\n  }\n  return out;\n}\n\nfunction hideNativeGrabbers() {\n  const keep = !!pref(\"keepNative\");\n  const list = nativeGrabbers();\n  if (keep) {\n    for (const [key, entry] of B.hidden.entries()) {\n      try { entry.view.call(\"setAlpha:\", entry.alpha); } catch (e) {}\n    }\n    B.hidden.clear();\n    return;\n  }\n  const seen = new Set();\n  for (const view of list) {\n    let key = \"\";\n    try { key = String(view); } catch (e) { continue; }\n    seen.add(key);\n    if (!B.hidden.has(key)) {\n      let alpha = 1;\n      try { const a = Number(view.call(\"alpha\")); if (isFinite(a)) alpha = a; } catch (e) {}\n      B.hidden.set(key, { view, alpha });\n      try { whenGone(view, \"setAlpha:\", alpha > 0.5 ? 1 : 0); } catch (e) {}\n    }\n    try { view.call(\"setAlpha:\", 0); } catch (e) {}\n  }\n  for (const [key, entry] of B.hidden.entries()) {\n    if (!seen.has(key)) {\n      try { entry.view.call(\"setAlpha:\", entry.alpha); } catch (e) {}\n      B.hidden.delete(key);\n    }\n  }\n}\n\nfunction restoreNative() {\n  for (const entry of B.hidden.values()) {\n    try { entry.view.call(\"setAlpha:\", entry.alpha); } catch (e) {}\n  }\n  B.hidden.clear();\n}\n\nfunction strip() {\n  if (!B.active) return;\n  if (!ensureWindow()) return;\n  try {\n    const bounds = B.win.call(\"bounds\");\n    const width = Number(bounds[2]);\n    const height = Number(bounds[3]);\n    if (!(width > 0 && height > 0)) return;\n    const barW = clamp(Number(pref(\"width\") || 150), 30, 400);\n    const barH = clamp(Number(pref(\"height\") || 9), 1, 40);\n    const inset = clamp(Number(pref(\"bottomInset\") || 0), 0, 60);\n    const frame = [(width - barW) / 2, height - inset - barH, barW, barH];\n    const frameKey = frame.map(x => Math.round(x * 10)).join(\",\");\n    if (frameKey !== B.lastFrame) {\n      B.pill.call(\"setFrame:\", frame);\n      if (B.grad) B.grad.call(\"setFrame:\", [0, 0, barW, barH]);\n      B.lastFrame = frameKey;\n    }\n    const radius = barH / 2;\n    if (radius !== B.lastRadius) {\n      try { B.pill.call(\"layer\").call(\"setCornerRadius:\", radius); } catch (e) {}\n      B.lastRadius = radius;\n    }\n    const styleName = String(pref(\"style\") || \"Solid\");\n    const styleKey = styleName.toLowerCase();\n    const gradient = styleKey !== \"solid\" ? GRADIENTS[styleKey] : null;\n    if (gradient) {\n      if (B.lastStyle !== styleKey) {\n        const image = makeImage(gradient);\n        if (image) { B.lastGradImage = image; B.grad.call(\"setImage:\", image); }\n      }\n      B.grad.call(\"setHidden:\", false);\n      B.pill.call(\"setBackgroundColor:\", uiColor(\"clearColor\"));\n    } else {\n      B.grad.call(\"setHidden:\", true);\n      const want = wantedColor();\n      if (want.hex !== B.lastColorHex) { B.lastColor = want.color; B.lastColorHex = want.hex; }\n      if (B.lastColor) B.pill.call(\"setBackgroundColor:\", B.lastColor);\n    }\n    B.lastStyle = styleKey;\n    if (B.grad) B.grad.call(\"setFrame:\", [0, 0, barW, barH]);\n    B.win.call(\"setHidden:\", false);\n    hideNativeGrabbers();\n    if (!B.logged) {\n      B.logged = true;\n      log(\"HomeBar: pill visible style=\" + styleName + \" size=\" + barW + \"x\" + barH +\n          \" bottom=\" + inset + \" nativeHidden=\" + B.hidden.size);\n    }\n  } catch (e) {\n    if (!B.failed) { B.failed = true; log(\"HomeBar: refresh error: \" + e); }\n  }\n}\n\nonSwitch(on => {\n  B.active = !!on;\n  if (B.active) {\n    B.lastFrame = \"\"; B.lastRadius = -1; B.logged = false;\n    strip();\n  } else {\n    if (B.win) { try { B.win.call(\"setHidden:\", true); } catch (e) {} }\n    restoreNative();\n  }\n});\nonPrefs(() => { B.lastFrame = \"\"; B.lastRadius = -1; strip(); });\nevery(0.25, strip);\nstrip();\n"
+}

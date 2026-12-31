@@ -15,22 +15,22 @@
   {
    "id": "com.nexium.cchud",
    "name": "ControlCenterHUD",
-   "version": "1.2.0",
+   "version": "1.3.0",
    "author": "nexium",
-   "description": "Adds movable buttons to Control Center: a sparkle HUD button plus speaker and photo buttons that open an in-app file picker for audio/video and images. The HUD supports sound, image, blur, rotation, colours and auto-hide.",
+   "description": "Adds two movable buttons to Control Center: a sparkle HUD button and a respring button. Sound and image are chosen from a settings panel inside the HUD. The HUD supports audio/video sound, images, blur, rotation, colours and auto-hide.",
    "section": "Control Center",
-   "file": "com.nexium.cchud-1.2.0.json",
-   "sha256": "b34ab6d9c7cee84b5d8ba2eba7eb01926e7c9371ccd1b70220e75244227ed14c"
+   "file": "com.nexium.cchud-1.3.0.json",
+   "sha256": "8e6463994cf7c1996649a1d2c6db110ddb5ad6b63e9c62a89783eb5b7c0b267c"
   },
   {
    "id": "com.nexium.homebar",
    "name": "HomeBar",
-   "version": "1.1.0",
+   "version": "1.1.1",
    "author": "nexium",
    "description": "A permanently visible, custom-coloured home indicator. A transparent high-level SpringBoard window draws a rounded pill at the bottom of the screen over apps, so the bar stays visible instead of fading out.",
    "section": "Home Screen",
-   "file": "com.nexium.homebar-1.1.0.json",
-   "sha256": "984a4ed25495971a64cfeac16c06a3fe0f553dd18c5934f3f3a0cc8a814e20da"
+   "file": "com.nexium.homebar-1.1.1.json",
+   "sha256": "9cfd8b2ea276fbdb4d159180dbce3b1ac2828122c49c51bd9fc9e758d509178c"
   },
   {
    "id": "com.nexium.notifypop",
@@ -45,22 +45,22 @@
   {
    "id": "com.nexium.suckclose",
    "name": "SuckClose",
-   "version": "1.0.2",
+   "version": "1.0.3",
    "author": "nexium",
    "description": "Changes only the App Switcher close animation. When an app card is swiped up and closed, it spins, tilts and gets sucked to the side instead of flying straight up. Opening apps is untouched.",
    "section": "App Switcher",
-   "file": "com.nexium.suckclose-1.0.2.json",
-   "sha256": "3e7a02db10f9240d235c601581b702fc319d0cfd5b87e25dde4ee282a5db2837"
+   "file": "com.nexium.suckclose-1.0.3.json",
+   "sha256": "4cec0638aa48d70bea28052547c8a9c36b5a26076551bc2c46da3177e5ea3988"
   },
   {
    "id": "com.nexium.switcherpop",
    "name": "SwitcherPop",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "author": "nexium",
    "description": "App Switcher cards pop in with a springy scale and slight rotation whenever the switcher appears or a new card is added.",
    "section": "App Switcher",
-   "file": "com.nexium.switcherpop-1.0.1.json",
-   "sha256": "5a62e4070eefbb8a4bc20c42046bf7abda939e3cc395db334d54aba632d5ba51"
+   "file": "com.nexium.switcherpop-1.0.2.json",
+   "sha256": "6d23bd560e174b4de1b849e1829bce79586b67069500a9c7fc33b6ab0a5b6c0c"
   }
  ]
 }

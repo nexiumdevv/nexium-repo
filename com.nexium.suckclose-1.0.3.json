@@ -1,0 +1,77 @@
+{
+ "id": "com.nexium.suckclose",
+ "name": "SuckClose",
+ "version": "1.0.3",
+ "author": "nexium",
+ "description": "Changes only the App Switcher close animation. When an app card is swiped up and closed, it spins, tilts and gets sucked to the side instead of flying straight up. Opening apps is untouched.",
+ "section": "App Switcher",
+ "prefs": [
+  {
+   "key": "duration",
+   "title": "Close animation duration (s)",
+   "kind": "slider",
+   "default": 0.45,
+   "min": 0.2,
+   "max": 1.2,
+   "step": 0.05
+  },
+  {
+   "key": "spin",
+   "title": "Spin (degrees)",
+   "kind": "slider",
+   "default": 180,
+   "min": 30,
+   "max": 720,
+   "step": 15
+  },
+  {
+   "key": "tilt",
+   "title": "3D tilt (degrees)",
+   "kind": "slider",
+   "default": 35,
+   "min": 0,
+   "max": 90,
+   "step": 5
+  },
+  {
+   "key": "side",
+   "title": "Sideways pull (pt)",
+   "kind": "slider",
+   "default": 160,
+   "min": 40,
+   "max": 400,
+   "step": 10
+  },
+  {
+   "key": "cornerRadius",
+   "title": "Card corner radius",
+   "kind": "slider",
+   "default": 26,
+   "min": 0,
+   "max": 40,
+   "step": 1
+  },
+  {
+   "key": "direction",
+   "title": "Pull direction",
+   "kind": "choice",
+   "default": "Auto",
+   "options": [
+    "Auto",
+    "Left",
+    "Right"
+   ]
+  },
+  {
+   "key": "fade",
+   "title": "Fade while sucked away",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "Only the App Switcher card close is animated. If a system close path changes on a future iOS build, this tweak may not trigger."
+  }
+ ],
+ "script": "// SuckClose for jinsb - a Cylinder\"Suck\"-style animation for App Switcher cards on close only.\n//\n// The native close method is hooked. Before SpringBoard removes the card we take a\n// snapshot of it, let SpringBoard close the app as usual, then animate the snapshot:\n// spin around Z, tilt in 3D, shrink and get pulled sideways. The app itself is closed\n// immediately, so a missing timer can never keep an app alive.\n\nconst K = { active: true, queue: [], timer: null, busy: new Map(), nextDir: 1, logged: false, failed: false };\n\nfunction clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }\nfunction ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }\nfunction mul(a, b) {\n  const o = new Array(16).fill(0);\n  for (let r = 0; r < 4; r++) {\n    for (let c = 0; c < 4; c++) {\n      let v = 0;\n      for (let k = 0; k < 4; k++) v += a[r * 4 + k] * b[k * 4 + c];\n      o[r * 4 + c] = v;\n    }\n  }\n  return o;\n}\nfunction rotZ(deg) {\n  const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);\n  return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];\n}\nfunction rotY(deg) {\n  const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);\n  return [c, 0, s, 0, 0, 1, 0, 0, -s, 0, c, 0, 0, 0, 0, 1];\n}\nfunction scaleM(s) {\n  return [s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1];\n}\nfunction translateM(tx, ty, tz) {\n  return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, tx, ty, tz, 1];\n}\n\nfunction snapshotOf(container) {\n  let win = null, frame = null, snap = null;\n  try { win = container.call(\"window\"); } catch (e) {}\n  if (!win) return null;\n  try {\n    const bounds = container.call(\"bounds\");\n    frame = container.call(\"convertRect:toView:\", bounds, win);\n  } catch (e) { return null; }\n  if (!frame || frame.length < 4 || Number(frame[2]) < 20 || Number(frame[3]) < 20) return null;\n  try { snap = container.call(\"snapshotViewAfterScreenUpdates:\", false); } catch (e) { return null; }\n  if (!snap) return null;\n  try {\n    let radius = 0;\n    try { radius = Number(container.call(\"layer\").call(\"cornerRadius\")); } catch (e) {}\n    const prefRadius = Number(pref(\"cornerRadius\"));\n    if (!isFinite(radius) || radius <= 0) radius = isFinite(prefRadius) ? prefRadius : 26;\n    if (radius > 0.01) {\n      const snapLayer = snap.call(\"layer\");\n      snapLayer.call(\"setCornerRadius:\", radius);\n      snapLayer.call(\"setMasksToBounds:\", true);\n    }\n    win.call(\"addSubview:\", snap);\n    snap.call(\"setFrame:\", frame);\n    snap.call(\"setUserInteractionEnabled:\", false);\n  } catch (e) { return null; }\n  return { win, snap, frame };\n}\n\nfunction startAnimation(container, info) {\n  const rawDuration = Number(pref(\"duration\"));\n  const duration = clamp(isFinite(rawDuration) ? rawDuration : 0.45, 0.2, 1.2);\n  const rawSpin = Number(pref(\"spin\"));\n  const spin = clamp(isFinite(rawSpin) ? rawSpin : 180, 0, 1080);\n  const rawTilt = Number(pref(\"tilt\"));\n  const tilt = clamp(isFinite(rawTilt) ? rawTilt : 35, 0, 90);\n  const rawSide = Number(pref(\"side\"));\n  const side = clamp(isFinite(rawSide) ? rawSide : 160, 0, 600);\n  const mode = String(pref(\"direction\") || \"Auto\");\n  let dir = 0;\n  if (mode === \"Left\") dir = -1;\n  else if (mode === \"Right\") dir = 1;\n  else {\n    let width = 390;\n    try { const b = info.win.call(\"bounds\"); if (b && Number(b[2]) > 0) width = Number(b[2]); } catch (e) {}\n    const cx = Number(info.frame[0]) + Number(info.frame[2]) / 2;\n    if (Math.abs(cx - width / 2) < 24) { dir = K.nextDir; K.nextDir = -K.nextDir; }\n    else dir = cx < width / 2 ? -1 : 1;\n  }\n  const key = String(container);\n  K.busy.set(key, true);\n  K.queue.push({ key, snap: info.snap, start: Date.now(), duration, spin, tilt, side, dir,\n    fade: pref(\"fade\") !== false });\n  if (!K.timer) {\n    try { K.timer = every(0.016, tick); } catch (e) { K.timer = null; }\n  }\n  if (!K.logged) {\n    K.logged = true;\n    log(\"SuckClose: animated close, spin=\" + spin + \"deg side=\" + side + \"pt duration=\" + duration + \"s\");\n  }\n}\n\nfunction tick() {\n  if (!K.active) return;\n  const now = Date.now();\n  const alive = [];\n  for (const item of K.queue) {\n    const t = Math.min(1, Math.max(0, ((now - item.start) / 1000) / item.duration));\n    const e = ease(t);\n    const m = mul(\n      mul(mul(rotZ(item.dir * item.spin * e), rotY(item.dir * item.tilt * e)), scaleM(1 - 0.8 * e)),\n      translateM(item.dir * item.side * e, -18 * e, 0)\n    );\n    try {\n      const layer = item.snap.call(\"layer\");\n      layer.call(\"setTransform:\", m);\n      if (item.fade) layer.call(\"setOpacity:\", 1 - 0.85 * e);\n    } catch (e) {}\n    if (t >= 1) {\n      try { item.snap.call(\"removeFromSuperview\"); } catch (e) {}\n      K.busy.delete(item.key);\n    } else {\n      alive.push(item);\n    }\n  }\n  K.queue = alive;\n  if (!K.queue.length && K.timer) {\n    const stop = K.timer;\n    K.timer = null;\n    try { stop(); } catch (e) {}\n  }\n}\n\nfunction cleanup() {\n  for (const item of K.queue) {\n    try { item.snap.call(\"removeFromSuperview\"); } catch (e) {}\n  }\n  K.queue.length = 0;\n  K.busy.clear();\n  if (K.timer) {\n    const stop = K.timer;\n    K.timer = null;\n    try { stop(); } catch (e) {}\n  }\n}\n\nfunction beginSnapshot(container) {\n  let info = null;\n  try { info = snapshotOf(container); } catch (e) { info = null; }\n  if (!info) return null;\n  try { container.call(\"setHidden:\", true); } catch (e) {}\n  K.busy.set(String(container), true);\n  return info;\n}\n\nfunction finishSnapshot(container, info, orig, args) {\n  let result = null;\n  try {\n    result = orig.apply(null, args);\n  } catch (e) {\n    try { container.call(\"setHidden:\", false); } catch (e2) {}\n    K.busy.delete(String(container));\n    return null;\n  }\n  if (info) startAnimation(container, info);\n  return result;\n}\n\nfunction hookedKill(self, orig, container, velocity, reason) {\n  if (!K.active || !container) return orig(container, velocity, reason);\n  const key = String(container);\n  if (K.busy.has(key)) return orig(container, velocity, reason);\n  const info = beginSnapshot(container);\n  return finishSnapshot(container, info, orig, [container, velocity, reason]);\n}\n\ntry {\n  hook(\"SBFluidSwitcherViewController\", \"killAppLayoutOfContainer:withVelocity:forReason:\",\n    (self, orig, container, velocity, reason) => hookedKill(self, orig, container, velocity, reason));\n} catch (e) {\n  if (!K.failed) { K.failed = true; log(\"SuckClose: SBFluidSwitcherViewController close hook unavailable\"); }\n}\n\n// iOS 18+ reports the swipe settlement through this longer selector. The\n// deceleration target is known when the finger lifts, so we can start the\n// snapshot animation at the same moment SpringBoard commits the close.\ntry {\n  hook(\"SBFluidSwitcherViewController\",\n    \"scrollViewKillingProgressUpdated:translation:isDragging:decelerationTargetProgress:forContainer:\",\n    (self, orig, progress, translation, isDragging, targetProgress, container) => {\n      if (!K.active || !container) return orig(progress, translation, isDragging, targetProgress, container);\n      const key = String(container);\n      if (K.busy.has(key) || Number(isDragging) !== 0) {\n        return orig(progress, translation, isDragging, targetProgress, container);\n      }\n      const target = Number(targetProgress);\n      if (!isFinite(target) || target <= 0.5) {\n        return orig(progress, translation, isDragging, targetProgress, container);\n      }\n      const info = beginSnapshot(container);\n      if (!info) return orig(progress, translation, isDragging, targetProgress, container);\n      return finishSnapshot(container, info, orig, [progress, translation, isDragging, targetProgress, container]);\n    });\n} catch (e) {}\n\n\nonSwitch(on => {\n  K.active = !!on;\n  if (!K.active) cleanup();\n  else { K.logged = false; K.failed = false; }\n});\nonPrefs(() => { K.logged = false; });\n"
+}

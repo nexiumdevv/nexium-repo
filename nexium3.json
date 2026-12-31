@@ -1,0 +1,46 @@
+{
+ "name": "Nexium Tweaks",
+ "description": "DuoIcons and other SpringBoard tweaks for iOS 27.",
+ "packages": [
+  {
+   "id": "com.nexium.applabelcolor",
+   "name": "AppLabelColor",
+   "version": "1.0.1",
+   "author": "nexium",
+   "description": "Tints the names under Home Screen and Dock icons with a chosen colour. The colour is re-applied continuously so rebuilt labels keep it.",
+   "section": "Home Screen",
+   "file": "com.nexium.applabelcolor-1.0.1.json",
+   "sha256": "66500b73a33958b36ea49269605e9387a89af1fc90ab270a3efbb20d4556c6ca"
+  },
+  {
+   "id": "com.nexium.homebar",
+   "name": "HomeBar",
+   "version": "1.0.2",
+   "author": "nexium",
+   "description": "A permanently visible, custom-coloured home indicator. A transparent high-level SpringBoard window draws a rounded pill at the bottom of the screen over apps, so the bar stays visible instead of fading out.",
+   "section": "Home Screen",
+   "file": "com.nexium.homebar-1.0.2.json",
+   "sha256": "03faf72f10da0ae3c47bb9e3d9fc3800d76083c4708157c6d6217d6d5a722fa7"
+  },
+  {
+   "id": "com.nexium.notificationcolor",
+   "name": "NotificationColor",
+   "version": "1.0.0",
+   "author": "nexium",
+   "description": "Tints notification banners and notification list cells with a chosen colour using a live colorMatrix filter.",
+   "section": "Notification Center",
+   "file": "com.nexium.notificationcolor-1.0.0.json",
+   "sha256": "37021b8de56d501dcabcd42dd0af70adb384e70dbfc4e4eb24305b6da1fa8b0d"
+  },
+  {
+   "id": "com.nexium.statusbarcolor",
+   "name": "StatusBarColor",
+   "version": "1.0.1",
+   "author": "nexium",
+   "description": "Tints the whole SpringBoard status bar (clock, Wi-Fi, cellular, network text and battery glyphs) with a chosen colour. The colour is re-applied continuously so it survives status-bar rebuilds.",
+   "section": "Status Bar",
+   "file": "com.nexium.statusbarcolor-1.0.1.json",
+   "sha256": "9c2815e6f5b2af87102af41618cb16aa04a664b74a078e268b151524aa755725"
+  }
+ ]
+}

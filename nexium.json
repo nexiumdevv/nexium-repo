@@ -1,0 +1,26 @@
+{
+ "name": "Nexium Tweaks",
+ "description": "DuoIcons and other SpringBoard tweaks for iOS 27.",
+ "packages": [
+  {
+   "id": "com.nexium.gravitation",
+   "name": "Gravitation",
+   "version": "1.1.0",
+   "author": "nexium",
+   "description": "Shake the iPhone to unhinge Home Screen icons. UIKit Dynamics makes them fall and collide; CoreMotion steers gravity as you tilt; shake again to put the icons back. JS port inspired by Kritanta's Gravitation.",
+   "section": "Home Screen",
+   "file": "com.nexium.gravitation-1.1.0.json",
+   "sha256": "8ca16dc4845df19ddf0a3e83c1e7f334ab0360ae491e93b2f24b248ee21c4371"
+  },
+  {
+   "id": "com.nexium.homebar",
+   "name": "HomeBar",
+   "version": "1.0.1",
+   "author": "nexium",
+   "description": "A permanently visible, custom-coloured home indicator. A transparent high-level SpringBoard window draws a rounded pill at the bottom of the screen over apps, so the bar stays visible instead of fading out.",
+   "section": "Home Screen",
+   "file": "com.nexium.homebar-1.0.1.json",
+   "sha256": "b42534f0cd7d68620085990a983e5088754076ce2312ee19cb3a7265d4aaa2cd"
+  }
+ ]
+}

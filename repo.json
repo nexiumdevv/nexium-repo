@@ -1,16 +1,16 @@
 {
  "name": "Nexium Tweaks",
- "description": "SpringBoard tweaks for iOS 27.",
+ "description": "DuoIcons and other SpringBoard tweaks for iOS 27.",
  "packages": [
   {
    "id": "com.nexium.homebar",
    "name": "HomeBar",
-   "version": "1.0.3",
+   "version": "1.0.4",
    "author": "nexium",
    "description": "A permanently visible, custom-coloured home indicator. A transparent high-level SpringBoard window draws a rounded pill at the bottom of the screen over apps, so the bar stays visible instead of fading out.",
    "section": "Home Screen",
-   "file": "com.nexium.homebar-1.0.3.json",
-   "sha256": "010534e20138b328d866506f50ce1380549ee4032c258db04b5ffe154cb08cce"
+   "file": "com.nexium.homebar-1.0.4.json",
+   "sha256": "909f050fbe31eb26b633fb62e07c9d20a0940fe71a1bb1f7e6089cc330296d42"
   }
  ]
 }
